@@ -196,6 +196,17 @@ def parse_command_line_arguments():
         help="Score only this many random pairs per site for a quick check, 0 means all.",
     )
     
+    parser.add_argument(
+        "--data-root",
+        default=None,
+        help="Folder that holds the site folders, if they are not next to this script.",
+    )
+    parser.add_argument(
+        "--sites",
+        nargs="+",
+        default=None,
+        help="Score only these site folders, for example wytham_data. Default is all four.",
+    )
     return parser.parse_args()
 
 
@@ -250,7 +261,7 @@ def load_model(repo_folder, checkpoint_path):
 
 
 def compute_descriptor(scan_name, voxel_folder, model, make_sparse_tensor, voxel_size,
-                       intensity_value, remembered_descriptors):
+                       intensity_value, remembered_descriptors, yaw_degrees=0.0):
     """
     This function gets the descriptor of one scan, given only its name. It
     loads the voxelized scan, adds the constant intensity as a fourth number
@@ -272,6 +283,10 @@ def compute_descriptor(scan_name, voxel_folder, model, make_sparse_tensor, voxel
         if len(points) == 0:
             remembered_descriptors[scan_name] = None
         else:
+            if yaw_degrees:
+                angle = np.deg2rad(yaw_degrees)
+                rotation = np.array([[np.cos(angle), -np.sin(angle), 0.0], [np.sin(angle), np.cos(angle), 0.0], [0.0, 0.0, 1.0]])
+                points = points @ rotation.T
             intensity_column = np.full((len(points), 1), intensity_value, dtype=np.float32)
             network_input = np.hstack([points.astype(np.float32), intensity_column])
 
@@ -379,7 +394,9 @@ if __name__ == "__main__":
     print(f"Loading LoGG3D-Net weights from {checkpoint_path}")
     model, make_sparse_tensor = load_model(repo_folder, checkpoint_path)
 
-    site_folders = get_site_folders(project_root)
+    site_folders = get_site_folders(args.data_root or project_root)
+    if args.sites:
+        site_folders = {name: path for name, path in site_folders.items() if name in args.sites}
     results = {}
 
     for site_name, site_folder in site_folders.items():

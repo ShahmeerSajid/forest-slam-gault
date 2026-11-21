@@ -1,0 +1,24 @@
+/usr/local/lib/python3.10/dist-packages/torchsparse/nn/functional/conv.py:19: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd(cast_inputs=torch.half)
+/usr/local/lib/python3.10/dist-packages/torchsparse/nn/functional/conv.py:68: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output: torch.Tensor):
+/usr/local/lib/python3.10/dist-packages/torchsparse/nn/functional/devoxelize.py:54: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd(cast_inputs=torch.half)
+/usr/local/lib/python3.10/dist-packages/torchsparse/nn/functional/devoxelize.py:77: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output: torch.Tensor):
+/usr/local/lib/python3.10/dist-packages/torchsparse/nn/functional/voxelize.py:13: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  @custom_fwd(cast_inputs=torch.half)
+/usr/local/lib/python3.10/dist-packages/torchsparse/nn/functional/voxelize.py:35: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, grad_output: torch.Tensor):
+Loading LoGG3D-Net weights from /work/Baselines/LoGG3D-Net/checkpoints/mulran_10cm/2021-09-14_08-59-00_3n24h_MulRan_v10_q29_4s_263039.pth
+
+Scoring pairs for wytham_data
+    scored 240/240 pairs
+  finished in 20 s
+
+ 
+
+LoGG3D-Net baseline results (pretrained, no training on our data)
+Settings: checkpoint 2021-09-14_08-59-00_3n24h_MulRan_v10_q29_4s_263039.pth, voxel 0.1 m, constant intensity 1.0
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+wytham_data            AUC 0.806 | best F1 0.624 (precision 0.694, recall 0.567)

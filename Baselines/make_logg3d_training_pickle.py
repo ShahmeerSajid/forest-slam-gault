@@ -111,6 +111,9 @@ def parse_command_line_arguments():
                         help="Scans closer than this (metres) are never used as negatives.")
     parser.add_argument("--revisit-gap", type=int, default=50,
                         help="Scan-number gap that makes a positive a real revisit (for reporting).")
+    parser.add_argument("--train-sites", nargs="+", default=None,
+                        help="Train on exactly these site folders (e.g. thinned Warthog drives) instead of the Oxford sites.")
+    parser.add_argument("--output-name", default=None, help="Pickle file name, default oxford_train_holdout_<site>.pickle.")
     parser.add_argument("--output-folder", default=".", help="Where to write the pickle.")
     return parser.parse_args()
 
@@ -233,13 +236,16 @@ def check_scan_files_exist(records, data_root, how_many=5):
 if __name__ == "__main__":
     args = parse_command_line_arguments()
     training_tuple_class = build_training_tuple_class()
-    data_root = find_data_root(os.path.abspath(args.project_root))
+    data_root = os.path.abspath(args.project_root) if args.train_sites else find_data_root(os.path.abspath(args.project_root))
 
     held_out = None if args.hold_out.lower() == "none" else args.hold_out
-    if held_out is not None and held_out not in ALL_SITES:
-        raise SystemExit(f"--hold-out must be one of {ALL_SITES} or 'none'.")
-
-    training_sites = [site for site in ALL_SITES if site != held_out]
+    if args.train_sites:
+        held_out = None
+        training_sites = args.train_sites
+    else:
+        if held_out is not None and held_out not in ALL_SITES:
+            raise SystemExit(f"--hold-out must be one of {ALL_SITES} or 'none'.")
+        training_sites = [site for site in ALL_SITES if site != held_out]
     print(f"Data folder: {data_root}")
     print(f"Training sites: {training_sites}")
     print(f"Held out: {held_out}")
@@ -264,7 +270,7 @@ if __name__ == "__main__":
 
     os.makedirs(args.output_folder, exist_ok=True)
     holdout_label = held_out if held_out else "none"
-    output_path = os.path.join(args.output_folder, f"oxford_train_holdout_{holdout_label}.pickle")
+    output_path = os.path.join(args.output_folder, args.output_name or f"oxford_train_holdout_{holdout_label}.pickle")
     with open(output_path, "wb") as pickle_file:
         pickle.dump(training_dictionary, pickle_file)
 

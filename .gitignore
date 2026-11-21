@@ -34,3 +34,11 @@ __pycache__/
 Gault Data/gault_results_all.zip
 individual_clouds/
 /Gault Data/**/*.csv
+
+# LoGG3D-Net fine-tuning / Warthog work
+Baselines/LoGG3D-Net/
+Baselines/*.pickle
+Baselines/runs/*.console
+*.pth
+*.pth.tar
+*.tar

@@ -114,7 +114,9 @@ def build_training_command(args, data_root, pickle_path, checkpoint_path):
         "python", "training/train.py",
         "--train_pipeline", "LOGG3D",
         "--dataset", "GeneralPointSparseTupleDataset",
-        "--train_pickles", "{'bushwalk': '" + pickle_path + "'}",
+        # torchpack's silentrun re-joins the arguments and runs them through a shell, which strips
+        # the single quotes of the dict, so the whole dict is wrapped in literal double quotes.
+        "--train_pickles", "\"{'bushwalk': '" + pickle_path + "'}\"",
         "--bushwalk_dir", data_root,
         "--gp_rem", "false",
         "--resume_training", "true",

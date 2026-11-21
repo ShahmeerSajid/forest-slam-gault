@@ -1,0 +1,15 @@
+{
+  "data_root": "/data",
+  "sites": [
+    "warthog_oct21_data",
+    "warthog_nov04_data"
+  ],
+  "repo_folder": "LoGG3D-Net",
+  "thin_step": 1.2,
+  "positive_m": [
+    5.0,
+    3.0
+  ],
+  "gray_m": 25.0,
+  "out": "runs/cross_session"
+}
