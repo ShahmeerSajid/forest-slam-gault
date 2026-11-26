@@ -1,0 +1,20 @@
+{
+  "data_root": "/data",
+  "sites": [
+    "warthog_oct21_data",
+    "warthog_nov04_data"
+  ],
+  "repo_folder": "LoGG3D-Net",
+  "thin_step": 1.2,
+  "positive_m": [
+    5.0,
+    3.0
+  ],
+  "gray_m": 25.0,
+  "checkpoint": [
+    "epoch0=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch0",
+    "epoch1=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch1",
+    "epoch2=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch2"
+  ],
+  "out": "runs/cross_session_oct21ft"
+}

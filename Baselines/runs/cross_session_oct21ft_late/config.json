@@ -1,0 +1,26 @@
+{
+  "data_root": "/data",
+  "sites": [
+    "warthog_oct21_data",
+    "warthog_nov04_data"
+  ],
+  "repo_folder": "LoGG3D-Net",
+  "thin_step": 1.2,
+  "positive_m": [
+    5.0
+  ],
+  "gray_m": 25.0,
+  "checkpoint": [
+    "epoch3=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch3",
+    "epoch4=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch4",
+    "epoch5=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch5",
+    "epoch6=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch6",
+    "epoch7=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch7",
+    "epoch8=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch8",
+    "epoch9=training/checkpoints/2026-11-21_04-25-56_warthog_oct21_lr1e-4_0_epoch9"
+  ],
+  "query_yaw": [
+    0.0
+  ],
+  "out": "runs/cross_session_oct21ft_late"
+}

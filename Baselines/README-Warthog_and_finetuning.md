@@ -12,9 +12,12 @@ What was done, how to reproduce it, and what is open. Written for people without
 3. **Warthog cross-session test.** Two drives of the same route (Oct 21 and Nov 4 2026) from the Warthog robot
    (Ouster 32x1024, mounted upside-down). Scans thinned to ~1.2 m spacing, ground truth from GNSS (not SLAM).
    `cross_session_eval.py`. Results: `runs/cross_session/results.csv`.
-4. **Fine-tune on one Warthog day, test on the other (GPU).** Run record `runs/warthog_oct21_lr1e-4/`; scores in
-   `runs/cross_session_oct21ft/` (may still be filling in).
+4. **Fine-tune on one Warthog day, test on the other (GPU).** Trained on the thinned Oct 21 drive (1112 scans, 10
+   epochs, lr 1e-4, from the MulRan weights), scored against Nov 4. Run record `runs/warthog_oct21_lr1e-4/`; scores in
+   `runs/cross_session_oct21ft/` (epochs 0-2) and `runs/cross_session_oct21ft_late/` (epochs 3-9).
+   **Result: negative.** Recall@1 falls every epoch (0.549 at epoch 0, 0.383 at epoch 9, pretrained 0.568).
 5. **Yaw sensitivity (GPU).** Query scans rotated 0/90/180 degrees, `--query-yaw`, results in `runs/cross_session_yaw/`.
+   **Result: almost no effect** (see section 2).
 
 ## 2. Results so far (cross-session, positives within 5 m, mean of both directions)
 
@@ -24,9 +27,44 @@ What was done, how to reproduce it, and what is open. Written for people without
 | Oxford fine-tune, epoch 0 | 0.530 | 0.804 | 0.896 | 0.971 | 0.376 |
 | Oxford fine-tune, epoch 4 | 0.611 | 0.856 | 0.936 | 0.977 | 0.444 |
 
+| Oct 21 fine-tune, epoch 0 | 0.549 | 0.820 | 0.983 | 0.462 |
+| Oct 21 fine-tune, epoch 3 | 0.480 | 0.760 | 0.980 | 0.452 |
+| Oct 21 fine-tune, epoch 9 (last) | 0.383 | 0.610 | 0.958 | 0.337 |
+
+Oct 21 fine-tune rows are not comparable like for like: every query pair contains an Oct 21 scan the model trained on,
+so they are if anything optimistic. Epoch 9 is the last epoch, reported as the result; no epoch was picked on the test.
+
+Yaw test (query scans rotated about z, database upright), Recall@1 at 5 m:
+
+| Model | 0 deg | 90 deg | 180 deg |
+|---|---|---|---|
+| pretrained | 0.568 | 0.564 | 0.586 |
+| Oxford fine-tune, epoch 4 | 0.611 | 0.571 | 0.630 |
+
+Rotation barely matters, likely because LoGG3D-Net trains with random rotation. This is not a reverse-direction test:
+rotating a scan in software does not show what the sensor sees driving the route the other way.
+
+Held-out Oxford Wytham (different protocol, 240 pairs, random negatives inside one drive): pretrained AUC 0.806,
+Oxford fine-tune epoch 4 AUC 0.979, F1 0.897. See `runs/wytham_lr1e-4/scores/`.
+
 Chance Recall@1 is 0.007. About 1000 correlated queries along one 1.4 km route, one seed: differences of a few points
 are suggestive only. No confidence intervals yet. The result is not a state-of-the-art claim; no other methods have been
 run under this protocol yet (see Open work).
+
+## 2b. What we tried, and what we learned
+
+| Tried | Outcome |
+|---|---|
+| Fine-tune on 3 Oxford sites, hold out Wytham | Works on Wytham (AUC 0.81 to 0.98). Small gain on Warthog (Recall@1 0.57 to 0.61). |
+| Constant 4th input channel, 1.0 vs 0.0 | Under 0.5 points difference. |
+| Within-drive loop closure labels on Warthog (1.5 m) | 0 positives. The apparent mid-run revisit was a stationary pause; only end-to-start closes. |
+| Cross-session labels from GNSS instead of SLAM | Works. KISS vs GNSS needs a reflection (mirrored frame from the upside-down mount). |
+| Fine-tune on one Warthog day | Worse every epoch. Probable cause: only neighbouring scans (within 3 m, same pass) are available as positives, so the model learns that adjacent scans match. Not proven. |
+| Yaw rotation of queries | No meaningful effect. |
+| NCCL for single-GPU training in Docker | Hangs. Gloo backend works. |
+
+Not tried yet: fine-tuning with real cross-day positives (needs a third day to test on), reverse-direction drive,
+Scan Context / ICP / ForestLPR under this protocol, multiple seeds, confidence intervals, pose-graph test.
 
 ## 3. Reproduce
 
