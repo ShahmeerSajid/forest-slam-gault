@@ -1,0 +1,17 @@
+run,method,positive_m,direction,metric,n_queries,n_blocks,mean,ci_low,ci_high
+cross_session_handcrafted,scan_context,5.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,983,29,0.9582909460834181,0.9209375949013227,0.9879838701793832
+cross_session_handcrafted,scan_context+icp_top10,5.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,983,29,0.970498474059003,0.9424218518152141,0.9922352458863649
+cross_session_handcrafted,scan_context,3.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,895,29,0.9720670391061452,0.9524348389495138,0.9876959786555177
+cross_session_handcrafted,scan_context+icp_top10,3.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,895,29,0.9743016759776536,0.953945703333136,0.9884400637413507
+cross_session_handcrafted,scan_context,5.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,960,28,0.9635416666666666,0.9142704996796924,0.9956364258752127
+cross_session_handcrafted,scan_context+icp_top10,5.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,960,28,0.96875,0.9341544348954111,0.9948017444612384
+cross_session_handcrafted,scan_context,3.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,869,28,0.9735327963176065,0.9550554366565602,0.988149115898132
+cross_session_handcrafted,scan_context+icp_top10,3.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,869,28,0.9654775604142692,0.9440901727277505,0.982554772965516
+cross_session_handcrafted_icp1.5,scan_context,5.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,983,29,0.9582909460834181,0.9199539781789897,0.9871205971651957
+cross_session_handcrafted_icp1.5,scan_context+icp_top10,5.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,983,29,0.9694811800610377,0.9389456280983018,0.9910627837281885
+cross_session_handcrafted_icp1.5,scan_context,3.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,895,29,0.9720670391061452,0.9523256701490369,0.9865005484127568
+cross_session_handcrafted_icp1.5,scan_context+icp_top10,3.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,895,29,0.88268156424581,0.8392411953199583,0.9220088071839636
+cross_session_handcrafted_icp1.5,scan_context,5.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,960,28,0.9635416666666666,0.9198193140057166,0.9969273161947343
+cross_session_handcrafted_icp1.5,scan_context+icp_top10,5.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,960,28,0.9708333333333333,0.9413115511455612,0.9930417495029821
+cross_session_handcrafted_icp1.5,scan_context,3.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,869,28,0.9735327963176065,0.9539687106732208,0.9875920819130057
+cross_session_handcrafted_icp1.5,scan_context+icp_top10,3.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,869,28,0.8860759493670886,0.8452318514818514,0.9225668449197861

@@ -1,0 +1,9 @@
+run,method,reference,positive_m,direction,metric,difference,ci_low,ci_high,excludes_zero
+cross_session_handcrafted,scan_context+icp_top10,scan_context,5.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,0.012207527975584886,0.0,0.028544605208207022,False
+cross_session_handcrafted,scan_context+icp_top10,scan_context,3.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,0.0022346368715083775,-0.008122551443459705,0.014933433215118742,False
+cross_session_handcrafted,scan_context+icp_top10,scan_context,5.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,0.00520833333333337,-0.005513289647029804,0.02152947220901975,False
+cross_session_handcrafted,scan_context+icp_top10,scan_context,3.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,-0.008055235903337232,-0.025642594859241037,0.007628653826645262,False
+cross_session_handcrafted_icp1.5,scan_context+icp_top10,scan_context,5.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,0.011190233977619535,-0.002162649715295517,0.029022747792937457,False
+cross_session_handcrafted_icp1.5,scan_context+icp_top10,scan_context,3.0,warthog_oct21_sub_data->warthog_nov04_sub_data,hit@1,-0.08938547486033521,-0.13540891365685842,-0.050996370806353816,True
+cross_session_handcrafted_icp1.5,scan_context+icp_top10,scan_context,5.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,0.007291666666666696,-0.009538007744009272,0.027581507689125952,False
+cross_session_handcrafted_icp1.5,scan_context+icp_top10,scan_context,3.0,warthog_nov04_sub_data->warthog_oct21_sub_data,hit@1,-0.08745684695051792,-0.1292829801079454,-0.05291021275845044,True
