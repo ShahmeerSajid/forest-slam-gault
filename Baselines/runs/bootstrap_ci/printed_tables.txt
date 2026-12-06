@@ -1,0 +1,32 @@
+check against runs/cross_session_handcrafted/results.csv: 8 rows compared, 0 different
+check against runs/cross_session_handcrafted_icp1.5/results.csv: 8 rows compared, 0 different
+
+Recall with 95 percent block bootstrap intervals
+                             run                 method  positive_m                                      direction metric  n_queries  n_blocks  mean  ci_low  ci_high
+       cross_session_handcrafted           scan_context         5.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1        983        29 0.958   0.921    0.988
+       cross_session_handcrafted scan_context+icp_top10         5.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1        983        29 0.970   0.942    0.992
+       cross_session_handcrafted           scan_context         3.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1        895        29 0.972   0.952    0.988
+       cross_session_handcrafted scan_context+icp_top10         3.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1        895        29 0.974   0.954    0.988
+       cross_session_handcrafted           scan_context         5.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1        960        28 0.964   0.914    0.996
+       cross_session_handcrafted scan_context+icp_top10         5.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1        960        28 0.969   0.934    0.995
+       cross_session_handcrafted           scan_context         3.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1        869        28 0.974   0.955    0.988
+       cross_session_handcrafted scan_context+icp_top10         3.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1        869        28 0.965   0.944    0.983
+cross_session_handcrafted_icp1.5           scan_context         5.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1        983        29 0.958   0.920    0.987
+cross_session_handcrafted_icp1.5 scan_context+icp_top10         5.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1        983        29 0.969   0.939    0.991
+cross_session_handcrafted_icp1.5           scan_context         3.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1        895        29 0.972   0.952    0.987
+cross_session_handcrafted_icp1.5 scan_context+icp_top10         3.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1        895        29 0.883   0.839    0.922
+cross_session_handcrafted_icp1.5           scan_context         5.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1        960        28 0.964   0.920    0.997
+cross_session_handcrafted_icp1.5 scan_context+icp_top10         5.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1        960        28 0.971   0.941    0.993
+cross_session_handcrafted_icp1.5           scan_context         3.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1        869        28 0.974   0.954    0.988
+cross_session_handcrafted_icp1.5 scan_context+icp_top10         3.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1        869        28 0.886   0.845    0.923
+
+Paired difference against the reference method
+                             run                 method    reference  positive_m                                      direction metric  difference  ci_low  ci_high  excludes_zero
+       cross_session_handcrafted scan_context+icp_top10 scan_context         5.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1       0.012   0.000    0.029          False
+       cross_session_handcrafted scan_context+icp_top10 scan_context         3.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1       0.002  -0.008    0.015          False
+       cross_session_handcrafted scan_context+icp_top10 scan_context         5.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1       0.005  -0.006    0.022          False
+       cross_session_handcrafted scan_context+icp_top10 scan_context         3.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1      -0.008  -0.026    0.008          False
+cross_session_handcrafted_icp1.5 scan_context+icp_top10 scan_context         5.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1       0.011  -0.002    0.029          False
+cross_session_handcrafted_icp1.5 scan_context+icp_top10 scan_context         3.0 warthog_oct21_sub_data->warthog_nov04_sub_data  hit@1      -0.089  -0.135   -0.051           True
+cross_session_handcrafted_icp1.5 scan_context+icp_top10 scan_context         5.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1       0.007  -0.010    0.028          False
+cross_session_handcrafted_icp1.5 scan_context+icp_top10 scan_context         3.0 warthog_nov04_sub_data->warthog_oct21_sub_data  hit@1      -0.087  -0.129   -0.053           True
