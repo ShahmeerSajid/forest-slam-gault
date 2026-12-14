@@ -99,8 +99,6 @@ import time
 import numpy as np
 import pandas as pd
 import open3d as o3d
-import rosbags
-import open3d
 
 from scan_context_baseline import (
     get_site_folders,
