@@ -98,6 +98,18 @@ def score_direction(query_descriptors, database_descriptors, true_distance, posi
     }
 
 
+def per_query_hits(query_descriptors, database_descriptors, true_distance, positive_m):
+    """One row per query, ranked as in score_direction: has a true match, top-1 hit, any hit in the top 5, the top-1
+    database index and its GNSS distance. Same columns as Shahmeer's per_query_hits.csv, for bootstrap_ci.py."""
+    distance = 1.0 - query_descriptors @ database_descriptors.T
+    is_match = true_distance <= positive_m
+    ranking = np.argsort(distance, axis=1)
+    ranked_hits = np.take_along_axis(is_match, ranking, axis=1)
+    top1 = ranking[:, 0]
+    return {"has_match": is_match.any(axis=1), "hit@1": ranked_hits[:, 0], "hit@5": ranked_hits[:, :5].any(axis=1),
+            "top1_index": top1, "top1_gnss_m": true_distance[np.arange(len(top1)), top1]}
+
+
 def parse_command_line_arguments():
     parser = argparse.ArgumentParser(description="Cross-session LoGG3D-Net evaluation on two Warthog drives.")
     parser.add_argument("--data-root", required=True, help="Folder with the two site folders")
@@ -129,7 +141,7 @@ if __name__ == "__main__":
               f"{args.sites[0]} scans have a match in {args.sites[1]}, "
               f"{(true_distance <= threshold).any(axis=0).sum()} of {len(sites[1]['names'])} the other way")
 
-    results = []
+    results, hit_tables = [], []
     for label, checkpoint, intensity in (settings_from_arguments(args.checkpoint) if args.checkpoint else default_settings()):
         start = time.time()
         checkpoint_path = checkpoint if os.path.isabs(checkpoint) else os.path.join(repo_folder, checkpoint)
@@ -147,10 +159,19 @@ if __name__ == "__main__":
                            "direction": direction}
                     row.update(score_direction(query_descriptors[q], descriptors[d], distance, threshold, args.gray_m))
                     results.append(row)
+                    method = label + (f"@i{intensity:g}" if intensity != 1.0 else "") + (f"@yaw{yaw:g}" if yaw else "")
+                    hits = per_query_hits(query_descriptors[q], descriptors[d], distance, threshold)
+                    top1_name = sites[d]["names"][hits.pop("top1_index")]
+                    hit_tables.append(pd.DataFrame({
+                        "method": method, "positive_m": threshold, "direction": direction,
+                        "query": sites[q]["names"], "east": sites[q]["position"][:, 0],
+                        "north": sites[q]["position"][:, 1], **hits, "top1": top1_name,
+                    }))
         print(f"{label} (intensity {intensity}) done in {time.time() - start:.0f} s", flush=True)
 
     table = pd.DataFrame(results)
     table.to_csv(os.path.join(args.out, "results.csv"), index=False)
+    pd.concat(hit_tables).to_csv(os.path.join(args.out, "per_query_hits.csv"), index=False)
     with open(os.path.join(args.out, "config.json"), "w") as config_file:
         json.dump(vars(args), config_file, indent=2)
     pd.set_option("display.width", 220)

@@ -27,6 +27,8 @@ What was done, how to reproduce it, and what is open. Written for people without
 | Oxford fine-tune, epoch 0 | 0.530 | 0.804 | 0.896 | 0.971 | 0.376 |
 | Oxford fine-tune, epoch 4 | 0.611 | 0.856 | 0.936 | 0.977 | 0.444 |
 
+| Checkpoint | Recall@1 | Recall@5 | AUC | AP |
+|---|---|---|---|---|
 | Oct 21 fine-tune, epoch 0 | 0.549 | 0.820 | 0.983 | 0.462 |
 | Oct 21 fine-tune, epoch 3 | 0.480 | 0.760 | 0.980 | 0.452 |
 | Oct 21 fine-tune, epoch 9 (last) | 0.383 | 0.610 | 0.958 | 0.337 |
@@ -41,15 +43,27 @@ Yaw test (query scans rotated about z, database upright), Recall@1 at 5 m:
 | pretrained | 0.568 | 0.564 | 0.586 |
 | Oxford fine-tune, epoch 4 | 0.611 | 0.571 | 0.630 |
 
-Rotation barely matters, likely because LoGG3D-Net trains with random rotation. This is not a reverse-direction test:
-rotating a scan in software does not show what the sensor sees driving the route the other way.
+Rotation barely matters, likely because LoGG3D-Net trains with random rotation. Note that the cross-session test is
+already a reverse-direction test: the two days drove the route in opposite directions (see section 4).
 
 Held-out Oxford Wytham (different protocol, 240 pairs, random negatives inside one drive): pretrained AUC 0.806,
 Oxford fine-tune epoch 4 AUC 0.979, F1 0.897. See `runs/wytham_lr1e-4/scores/`.
 
-Chance Recall@1 is 0.007. About 1000 correlated queries along one 1.4 km route, one seed: differences of a few points
-are suggestive only. No confidence intervals yet. The result is not a state-of-the-art claim; no other methods have been
-run under this protocol yet (see Open work).
+Chance Recall@1 is 0.007. About 1000 correlated queries along one 1.4 km route, one seed. The result is not a
+state-of-the-art claim.
+
+Block-bootstrap intervals (Shahmeer's `bootstrap_ci.py` on branch `shameer-baselines`, 50 m blocks, 1000 resamples,
+paired; per-query hits in `runs/cross_session_thinned/`), Recall@1 at 5 m, difference against pretrained,
+Oct 21 -> Nov 4 / Nov 4 -> Oct 21:
+
+| Checkpoint | Difference | 95% interval |
+|---|---|---|
+| Oxford fine-tune, epoch 4 | +0.041 / +0.046 | [-0.006, 0.088] / [-0.008, 0.100] |
+| Oct 21 fine-tune, epoch 9 | -0.169 / -0.200 | [-0.248, -0.085] / [-0.273, -0.125] |
+
+So the Oxford gain is not distinguishable from zero on this test; the Oct 21 drop is. Scan Context on the same queries
+(branch `shameer-baselines`) gets Recall@1 0.958 / 0.964, 0.36 / 0.34 above the Oxford fine-tune, intervals
+[0.31, 0.41] / [0.28, 0.39].
 
 ## 2b. What we tried, and what we learned
 
@@ -63,8 +77,9 @@ run under this protocol yet (see Open work).
 | Yaw rotation of queries | No meaningful effect. |
 | NCCL for single-GPU training in Docker | Hangs. Gloo backend works. |
 
-Not tried yet: fine-tuning with real cross-day positives (needs a third day to test on), reverse-direction drive,
-Scan Context / ICP / ForestLPR under this protocol, multiple seeds, confidence intervals, pose-graph test.
+Not tried yet: fine-tuning with real cross-day positives (needs a third day to test on), ForestLPR under this
+protocol, multiple seeds, pose-graph test. Scan Context, Scan Context + ICP and block-bootstrap confidence intervals
+are on branch `shameer-baselines` (`cross_session_handcrafted.py`, `bootstrap_ci.py`).
 
 ## 3. Reproduce
 
@@ -95,11 +110,19 @@ docker/run.sh python3 finetune_logg3d.py --run-name x --pickle x.pickle --data-r
 - Docker: NCCL hangs on a single GPU, so torchpack uses `gloo` (`TORCHPACK_BACKEND`); `RDMAV_FORK_SAFE=1` is needed.
 - Training pickles store relative paths; data must be mounted under the same site folder names.
 - Large data (bags, scans, checkpoints) is not in git.
+- The two Warthog drives went round the route in opposite directions: for 945 of the 983 Oct 21 scans with a Nov 4
+  match within 5 m, the GNSS headings differ by more than 150 deg, and Scan Context's best rotation agrees. Every
+  cross-session match therefore sees the place from the other side.
+- The thinned folders (`warthog_*_sub_data`, the tar sent to Shahmeer) were thinned before the GNSS validity filter, so
+  their row 0 has `valid = 0` and the first valid scan of each drive is missing. `cross_session_eval.py` on them gives
+  1111 / 1051 queries instead of 1112 / 1052; the missing scans have no cross-day match. To compare per query with
+  the handcrafted baselines, score LoGG3D-Net on the thinned folders (`runs/cross_session_thinned/`).
 
 ## 5. Open work
 
-- Baselines under the same protocol: Scan Context and ICP (`scan_context_baseline.py`, `icp_baseline.py`), then
-  ForestLPR, HOTFLoc++ and TreeLoc where code and weights are public.
-- Bootstrap confidence intervals by route segment; multiple seeds; more Warthog sessions and a revisit-heavy drive.
+- Baselines under the same protocol: Scan Context and ICP are done (branch `shameer-baselines`); next ForestLPR,
+  HOTFLoc++ and TreeLoc where code and weights are public.
+- Confidence intervals for the LoGG3D-Net rows (per-query hits in `runs/cross_session_thinned/`); multiple seeds;
+  more Warthog sessions and a revisit-heavy drive.
 - Yaw robustness; trunk-based re-ranking (check novelty against TreeLoc and HOTFLoc++ first).
 - Downstream check: add detected loop closures to a pose graph and compare trajectory error with GNSS.
