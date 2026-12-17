@@ -175,6 +175,23 @@ def check_against_results(hits_path, intervals):
               f"ours {row['mean']:.6f}, results.csv {row['recall@1']:.6f}")
 
 
+def combine_hits(paths):
+    """
+    This function reads the hits files that belong to one run and stacks
+    their rows into one table, so that methods from different files are
+    scored together. It stops with an error if two files use the same
+    method name, because the two methods could not be told apart.
+    """
+    tables = [load_hits(path) for path in paths]
+    seen = {}
+    for path, table in zip(paths, tables):
+        for method in table["method"].unique():
+            if method in seen:
+                raise ValueError(f"method {method} is in both {seen[method]} and {path}")
+            seen[method] = path
+    return pd.concat(tables, ignore_index=True)
+
+
 def parse_command_line_arguments():
     """
     This function reads the settings from the command line: the hits files,
@@ -183,7 +200,8 @@ def parse_command_line_arguments():
     output folder.
     """
     parser = argparse.ArgumentParser(description="Block bootstrap confidence intervals for recall.")
-    parser.add_argument("--hits", nargs="+", required=True, help="One or more per_query_hits.csv files.")
+    parser.add_argument("--hits", nargs="+", action="append", required=True,
+                        help="One run: the per_query_hits.csv files to score together. Repeat --hits for more runs.")
     parser.add_argument("--block-m", type=float, default=50.0, help="Length of one route block (m).")
     parser.add_argument("--n-boot", type=int, default=1000, help="Number of resamples.")
     parser.add_argument("--seed", type=int, default=0)
@@ -206,9 +224,9 @@ def main():
     os.makedirs(args.out, exist_ok=True)
 
     interval_rows, difference_rows = [], []
-    for path in args.hits:
-        run = os.path.basename(os.path.dirname(os.path.abspath(path)))
-        table = load_hits(path)
+    for paths in args.hits:
+        run = "+".join(os.path.basename(os.path.dirname(os.path.abspath(path))) for path in paths)
+        table = combine_hits(paths)
         file_rows = []
         for (positive_m, direction), group in table.groupby(["positive_m", "direction"], sort=False):
             group_tables = {method: rows.reset_index(drop=True) for method, rows in group.groupby("method", sort=False)}
@@ -219,7 +237,8 @@ def main():
                 file_rows += rows
                 difference_rows += gaps
         interval_rows += file_rows
-        check_against_results(path, pd.DataFrame(file_rows))
+        for path in paths:
+            check_against_results(path, pd.DataFrame(file_rows))
 
     intervals = pd.DataFrame(interval_rows)
     differences = pd.DataFrame(difference_rows)
