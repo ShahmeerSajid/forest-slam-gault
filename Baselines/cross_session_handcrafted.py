@@ -331,4 +331,7 @@ if __name__ == "__main__":
     for threshold in args.positive_m:
         print(f"\npositive threshold {threshold} m")
         view = table[table["positive_m"] == threshold].drop(columns=["positive_m", "intensity"])
+        if "icp_top_k" in view.columns:
+            mixed_scale = [name for name in view.columns if name in ("auc", "ap") or name.startswith("recall@1%")]
+            view.loc[view["icp_top_k"].notna(), mixed_scale] = float("nan")
         print(view.round(3).to_string(index=False))
