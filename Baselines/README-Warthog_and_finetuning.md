@@ -65,6 +65,11 @@ So the Oxford gain is not distinguishable from zero on this test; the Oct 21 dro
 (branch `shameer-baselines`) gets Recall@1 0.958 / 0.964, 0.36 / 0.34 above the Oxford fine-tune, intervals
 [0.31, 0.41] / [0.28, 0.39].
 
+Scan Context Recall@1 is higher at 3 m (0.972 / 0.974) than at 5 m (0.958 / 0.964) because the two
+settings do not score the same queries. Recall@1 only counts queries that have a true match inside the
+positive distance. At 3 m the harder queries, whose closest true match is 3 to 5 m away, drop out
+(983 to 895 in Oct 21 -> Nov 4, 960 to 869 in Nov 4 -> Oct 21), so the queries that remain are easier.
+
 ## 2b. What we tried, and what we learned
 
 | Tried | Outcome |
