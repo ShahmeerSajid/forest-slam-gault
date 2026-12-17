@@ -1,7 +1,12 @@
 {
   "hits": [
-    "runs/cross_session_handcrafted/per_query_hits.csv",
-    "runs/cross_session_handcrafted_icp1.5/per_query_hits.csv"
+    [
+      "runs/cross_session_handcrafted/per_query_hits.csv",
+      "runs/cross_session_thinned/per_query_hits.csv"
+    ],
+    [
+      "runs/cross_session_handcrafted_icp1.5/per_query_hits.csv"
+    ]
   ],
   "block_m": 50.0,
   "n_boot": 1000,
