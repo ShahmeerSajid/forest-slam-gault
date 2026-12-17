@@ -107,6 +107,24 @@ def score_direction(query_descriptors, database_descriptors, true_distance, posi
     }
 
 
+def top_one_details(distance, true_distance, shift_matrix, database_names, num_sectors):
+    """
+    This function describes the best-ranked database scan of every query,
+    using the same ranking as per_query_hits. It returns the name of that
+    scan, its distance to the query in meters from the same true distance
+    matrix that the labels come from, and the rotation that Scan Context
+    found for that pair, turned from sectors into degrees. These columns
+    let anyone look at the misses one by one.
+    """
+    top_one = np.argsort(distance, axis=1)[:, 0]
+    rows = np.arange(len(distance))
+    return {
+        "top1": np.array(database_names)[top_one],
+        "top1_gnss_m": true_distance[rows, top_one],
+        "top1_rotation_deg": shift_matrix[rows, top_one] * 360.0 / num_sectors,
+    }
+
+
 def per_query_hits(distance, true_distance, positive_m):
     """
     This function records, for every query, whether its best-ranked database
@@ -316,6 +334,7 @@ if __name__ == "__main__":
                     "query": sites[query_index]["names"],
                     "east": sites[query_index]["position"][:, 0], "north": sites[query_index]["position"][:, 1],
                     "has_match": has_match, "hit@1": hit_one, "hit@5": hit_five,
+                    **top_one_details(matrix, distance_true, shift_matrix, sites[database_index]["names"], args.num_sectors),
                 }))
 
     table = pd.DataFrame(results)
@@ -331,7 +350,7 @@ if __name__ == "__main__":
     for threshold in args.positive_m:
         print(f"\npositive threshold {threshold} m")
         view = table[table["positive_m"] == threshold].drop(columns=["positive_m", "intensity"])
-        if "icp_top_k" in view.columns:
+        if "checkpoint" in view.columns:
             mixed_scale = [name for name in view.columns if name in ("auc", "ap") or name.startswith("recall@1%")]
-            view.loc[view["icp_top_k"].notna(), mixed_scale] = float("nan")
+            view.loc[view["checkpoint"].str.contains("icp"), mixed_scale] = float("nan")
         print(view.round(3).to_string(index=False))
