@@ -105,7 +105,7 @@ def load_hits(path):
     return table
 
 
-def run_group(group_tables, metric, args, rng):
+def run_group(group_tables, metric, args):
     """
     This function runs the bootstrap for one drive direction at one
     positive distance. group_tables maps each method name to its rows. The
@@ -117,6 +117,7 @@ def run_group(group_tables, metric, args, rng):
     first = next(iter(group_tables.values()))
     block_ids = assign_route_blocks(first["east"].values, first["north"].values, args.block_m)
     num_blocks = int(block_ids.max()) + 1
+    rng = np.random.default_rng(args.seed)
     draws = rng.integers(0, num_blocks, size=(args.n_boot, num_blocks))
 
     recalls, observed, rows = {}, {}, []
@@ -203,7 +204,6 @@ def main():
     """
     args = parse_command_line_arguments()
     os.makedirs(args.out, exist_ok=True)
-    rng = np.random.default_rng(args.seed)
 
     interval_rows, difference_rows = [], []
     for path in args.hits:
@@ -213,7 +213,7 @@ def main():
         for (positive_m, direction), group in table.groupby(["positive_m", "direction"], sort=False):
             group_tables = {method: rows.reset_index(drop=True) for method, rows in group.groupby("method", sort=False)}
             for metric in args.metrics:
-                rows, gaps = run_group(group_tables, metric, args, rng)
+                rows, gaps = run_group(group_tables, metric, args)
                 for row in rows + gaps:
                     row.update({"run": run, "positive_m": positive_m, "direction": direction})
                 file_rows += rows
