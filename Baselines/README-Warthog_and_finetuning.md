@@ -70,6 +70,8 @@ settings do not score the same queries. Recall@1 only counts queries that have a
 positive distance. At 3 m the harder queries, whose closest true match is 3 to 5 m away, drop out
 (983 to 895 in Oct 21 -> Nov 4, 960 to 869 in Nov 4 -> Oct 21), so the queries that remain are easier.
 
+ICP at the looser 1.5 m threshold hurts at the 3 m setting. Scan Context + ICP (1.5 m) scores Recall@1 of 0.883 / 0.886 (Oct 21 -> Nov 4 / Nov 4 -> Oct 21), which is 0.089 / 0.087 below Scan Context (0.972 / 0.974). The block-bootstrap intervals of the paired difference, [-0.138, -0.052] and [-0.128, -0.049], exclude zero. The ICP setting used from now on is 0.75 m, and 1.5 m is kept only as a sensitivity check.
+
 ## 2b. What we tried, and what we learned
 
 | Tried | Outcome |
