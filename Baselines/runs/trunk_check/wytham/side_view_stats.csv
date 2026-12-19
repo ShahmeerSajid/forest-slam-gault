@@ -1,0 +1,2 @@
+scan_number,individual_cloud,num_ground_points,num_band_points,median_band_to_ground_distance_m,share_band_points_with_ground_farther_than_3m
+8,cloud_1706880900_002292000,746,1450,3.36,0.64
